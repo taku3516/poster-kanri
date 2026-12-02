@@ -57,12 +57,16 @@ def draw_icon(size: int) -> Image.Image:
     return img
 
 
+#   iOSはホーム画面の用のアイコンを「そのURLの画像」として端末に強く
+#   キャッシュする。ホーム画面から消して登録し直しても、同じURLなら
+#   古い画像が残ることがある。色を直すたびにファイル名を変えて、
+#   確実に新しい画像を取りに行かせる（-v2 はその版）。
 SIZES = {
-    "icon-512.png": 512,
-    "icon-192.png": 192,
-    "apple-touch-icon.png": 180,
-    "favicon-32.png": 32,
-    "favicon-16.png": 16,
+    "icon-512-v2.png": 512,
+    "icon-192-v2.png": 192,
+    "apple-touch-icon-v2.png": 180,
+    "favicon-32-v2.png": 32,
+    "favicon-16-v2.png": 16,
 }
 
 for filename, size in SIZES.items():
