@@ -485,11 +485,14 @@ async function start() {
 
   // ================================================================ タブ
 
-  /** @param {'list'|'map'|'dash'|'settings'} name @returns {void} */
+  /**
+   * @param {'list'|'map'|'dash'|'settings'} name @returns {void}
+   *
+   * 候補者が1件も無くても、タブはすべて押せる（枠組みを最初から見せるため）。
+   * 候補者が無いときに中身が要る処理（地図の描画・集計）は、
+   * renderMap / renderDashboard 側で current() が無ければ何もしない。
+   */
   function showTab(name) {
-    // 候補者が1件も無い間は、一覧タブ（候補者の登録案内）以外には入れない
-    if (name !== 'list' && !state.hasCandidates) return;
-
     for (const key of ['list', 'map', 'dash', 'settings']) {
       el('panel-' + key).hidden = key !== name;
       el('tab-' + key).setAttribute('aria-selected', String(key === name));
@@ -505,20 +508,6 @@ async function start() {
     if (name === 'dash') renderDashboard();
   }
 
-  /**
-   * タブの枠組み自体は起動直後から見せつつ、候補者が無い間は
-   * 一覧タブ（候補者の登録案内）以外を押せなくする。
-   * @param {boolean} enabled
-   * @returns {void}
-   */
-  function setOtherTabsEnabled(enabled) {
-    for (const key of ['map', 'dash', 'settings']) {
-      const tab = /** @type {HTMLButtonElement} */ (el('tab-' + key));
-      tab.disabled = !enabled;
-      tab.title = enabled ? '' : '先に候補者を登録してください';
-    }
-  }
-
   el('tab-list').addEventListener('click', () => showTab('list'));
   el('tab-map').addEventListener('click', () => showTab('map'));
   el('tab-dash').addEventListener('click', () => showTab('dash'));
@@ -532,7 +521,6 @@ async function start() {
     state.hasCandidates = state.candidates.length > 0;
 
     showView('app');
-    setOtherTabsEnabled(state.hasCandidates);
 
     if (!state.hasCandidates) {
       stopWatching();

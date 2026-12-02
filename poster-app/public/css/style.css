@@ -441,14 +441,6 @@ p:last-child { margin-bottom: 0; }
 
 .tab:hover { color: var(--gray-900); }
 
-/* 候補者の登録前は選べない。押せないことが見た目で分かるようにする */
-.tab:disabled {
-  color: var(--gray-300);
-  cursor: not-allowed;
-}
-
-.tab:disabled:hover { color: var(--gray-300); }
-
 .tab:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: -3px;

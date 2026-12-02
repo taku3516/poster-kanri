@@ -16,6 +16,11 @@
           "//": "ルート「/」は **/*.html に一致しないため、上で個別に指定している",
           "source": "**/*.@(html|css|js|mjs|json)",
           "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+        },
+        {
+          "//": "アイコンとmanifestも、ファイル名はそのままで中身だけ差し替える。キャッシュを許すと更新が届かなくなる",
+          "source": "**/*.@(png|webmanifest)",
+          "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
         }
       ]
     },
