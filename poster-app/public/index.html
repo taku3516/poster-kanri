@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ポスター管理</title>
 
-<!-- ホーム画面に追加したときのアイコンとテーマ色。配色はダッシュボードの青に合わせる -->
+<!-- ホーム画面に追加したときのアイコンとテーマ色。ホーム画面の他の自作アプリの青に合わせる -->
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0053a3">
+<meta name="theme-color" content="#0117c1">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
@@ -104,32 +104,7 @@
     </div>
   </section>
 
-  <!-- ログイン済み・候補者が1件も無い -->
-  <section class="panel" id="empty-view" hidden>
-    <h2>最初の候補者を登録してください</h2>
-    <p class="text-sub">
-      候補者ごとに独立した台帳を持ちます。あとから何人でも追加・切り替えできます。
-    </p>
-    <p class="text-sub">
-      <strong>ログインしなくてもそのまま使えます。</strong>
-      入力したデータはこの端末の中に保存されます。
-      パソコンとスマートフォンなど複数の端末で同じ台帳を見たいときに、
-      右上の「ログインして同期」を使ってください。
-      ログインの前に入力したデータは、あとからアカウントに取り込めます。
-    </p>
-    <div class="field">
-      <label class="field__label" for="first-candidate-name">候補者名</label>
-      <input class="input" type="text" id="first-candidate-name" placeholder="例: 山田太郎" autocomplete="off">
-    </div>
-    <button type="button" class="button button--primary" id="first-candidate-create">
-      この名前で作成する
-    </button>
-    <div class="notice notice--error" id="empty-error" hidden>
-      <span class="notice__label">エラー</span><span id="empty-error-text"></span>
-    </div>
-  </section>
-
-  <!-- ログイン済み・候補者あり -->
+  <!-- 起動直後から枠組み（タブ）を見せる。候補者が無い間は各タブの中身だけ案内に差し替える -->
   <section id="app-view" hidden>
 
     <nav class="tabs" role="tablist">
@@ -141,63 +116,91 @@
 
     <!-- ================= 一覧 ================= -->
     <div id="panel-list">
-      <div class="panel">
-        <div class="toolbar">
-          <input class="input" type="search" id="search" placeholder="すべての列から検索" autocomplete="off">
-          <button type="button" class="button button--primary" id="poster-add">新規追加</button>
-          <button type="button" class="button button--quiet" id="poster-duplicate">選んだ行を複製</button>
-          <button type="button" class="button button--quiet" id="list-locate">現在地から近い順</button>
-          <button type="button" class="button button--quiet" id="list-print">印刷・持ち出し</button>
-          <button type="button" class="button button--quiet" id="list-share">この一覧を共有</button>
-          <button type="button" class="button button--quiet" id="list-export">CSV書き出し</button>
-        </div>
-        <div class="toolbar toolbar--filters">
-          <select class="select" id="filter-district" aria-label="地区で絞り込む"></select>
-          <select class="select" id="filter-status" aria-label="状態で絞り込む"></select>
-          <select class="select" id="filter-days" aria-label="経過期間で絞り込む"></select>
-          <select class="select" id="filter-times" aria-label="貼替回数で絞り込む"></select>
-          <span class="filter-flags" id="filter-flags"></span>
-          <label class="map-toggle">
-            <input type="checkbox" id="filter-nocoord">座標なしのみ
-          </label>
-          <button type="button" class="button button--quiet" id="filter-clear" hidden>
-            絞り込みを解除
-          </button>
-        </div>
 
-        <div class="bulkbar" id="bulk-bar" hidden>
-          <span class="bulkbar__count" id="bulk-count"></span>
-          <button type="button" class="button button--quiet" id="bulk-today">貼替日を今日にする</button>
-          <select class="select" id="bulk-status">
-            <option value="">状態を変える…</option>
-          </select>
-          <select class="select" id="bulk-flag">
-            <option value="">条件を設定…</option>
-          </select>
-          <button type="button" class="button button--quiet" id="bulk-clear">選択を解除</button>
-        </div>
-
-        <p class="text-sub" id="list-count">読み込んでいます…</p>
+      <!-- 候補者が1件も無いとき。一覧タブの中身だけをこれに差し替える -->
+      <section class="panel" id="empty-view" hidden>
+        <h2>最初の候補者を登録してください</h2>
         <p class="text-sub">
-          セルを押すとその場で直せます（Enterで確定、Escで取り消し）。
-          <strong>番号</strong>を押すと詳細が開きます。
+          候補者ごとに独立した台帳を持ちます。あとから何人でも追加・切り替えできます。
         </p>
-
-        <div class="print-head" id="print-head" aria-hidden="true"></div>
-
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr id="poster-head"></tr></thead>
-            <tbody id="poster-body"></tbody>
-          </table>
+        <p class="text-sub">
+          <strong>ログインしなくてもそのまま使えます。</strong>
+          入力したデータはこの端末の中に保存されます。
+          パソコンとスマートフォンなど複数の端末で同じ台帳を見たいときに、
+          右上の「ログインして同期」を使ってください。
+          ログインの前に入力したデータは、あとからアカウントに取り込めます。
+        </p>
+        <div class="field">
+          <label class="field__label" for="first-candidate-name">候補者名</label>
+          <input class="input" type="text" id="first-candidate-name" placeholder="例: 山田太郎" autocomplete="off">
         </div>
+        <button type="button" class="button button--primary" id="first-candidate-create">
+          この名前で作成する
+        </button>
+        <div class="notice notice--error" id="empty-error" hidden>
+          <span class="notice__label">エラー</span><span id="empty-error-text"></span>
+        </div>
+      </section>
 
-        <p class="list__empty" id="list-empty" hidden>
-          該当する掲示場所がありません。
-        </p>
+      <div id="list-content">
+        <div class="panel">
+          <div class="toolbar">
+            <input class="input" type="search" id="search" placeholder="すべての列から検索" autocomplete="off">
+            <button type="button" class="button button--primary" id="poster-add">新規追加</button>
+            <button type="button" class="button button--quiet" id="poster-duplicate">選んだ行を複製</button>
+            <button type="button" class="button button--quiet" id="list-locate">現在地から近い順</button>
+            <button type="button" class="button button--quiet" id="list-print">印刷・持ち出し</button>
+            <button type="button" class="button button--quiet" id="list-share">この一覧を共有</button>
+            <button type="button" class="button button--quiet" id="list-export">CSV書き出し</button>
+          </div>
+          <div class="toolbar toolbar--filters">
+            <select class="select" id="filter-district" aria-label="地区で絞り込む"></select>
+            <select class="select" id="filter-status" aria-label="状態で絞り込む"></select>
+            <select class="select" id="filter-days" aria-label="経過期間で絞り込む"></select>
+            <select class="select" id="filter-times" aria-label="貼替回数で絞り込む"></select>
+            <span class="filter-flags" id="filter-flags"></span>
+            <label class="map-toggle">
+              <input type="checkbox" id="filter-nocoord">座標なしのみ
+            </label>
+            <button type="button" class="button button--quiet" id="filter-clear" hidden>
+              絞り込みを解除
+            </button>
+          </div>
 
-        <div class="notice notice--error" id="list-error" hidden>
-          <span class="notice__label">エラー</span><span id="list-error-text"></span>
+          <div class="bulkbar" id="bulk-bar" hidden>
+            <span class="bulkbar__count" id="bulk-count"></span>
+            <button type="button" class="button button--quiet" id="bulk-today">貼替日を今日にする</button>
+            <select class="select" id="bulk-status">
+              <option value="">状態を変える…</option>
+            </select>
+            <select class="select" id="bulk-flag">
+              <option value="">条件を設定…</option>
+            </select>
+            <button type="button" class="button button--quiet" id="bulk-clear">選択を解除</button>
+          </div>
+
+          <p class="text-sub" id="list-count">読み込んでいます…</p>
+          <p class="text-sub">
+            セルを押すとその場で直せます（Enterで確定、Escで取り消し）。
+            <strong>番号</strong>を押すと詳細が開きます。
+          </p>
+
+          <div class="print-head" id="print-head" aria-hidden="true"></div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr id="poster-head"></tr></thead>
+              <tbody id="poster-body"></tbody>
+            </table>
+          </div>
+
+          <p class="list__empty" id="list-empty" hidden>
+            該当する掲示場所がありません。
+          </p>
+
+          <div class="notice notice--error" id="list-error" hidden>
+            <span class="notice__label">エラー</span><span id="list-error-text"></span>
+          </div>
         </div>
       </div>
     </div>

@@ -53,9 +53,9 @@ function el(id) {
   return node;
 }
 
-/** @param {'loading'|'setup'|'empty'|'app'} name @returns {void} */
+/** @param {'loading'|'setup'|'app'} name @returns {void} */
 function showView(name) {
-  for (const key of ['loading', 'setup', 'empty', 'app']) {
+  for (const key of ['loading', 'setup', 'app']) {
     el(key + '-view').hidden = key !== name;
   }
 }
@@ -94,7 +94,7 @@ const TYPE_LABELS = {
  */
 const state = {
   // mode は保存先。'local' は端末の中だけ、'cloud' はアカウント（同期あり）
-  uid: '', mode: 'local', candidates: [], currentId: '',
+  uid: '', mode: 'local', candidates: [], currentId: '', hasCandidates: false,
   posters: [], unwatch: null,
   sortKey: 'no', sortDir: 'asc', filters: emptyFilters(),
   editingId: null, draft: null,
@@ -487,6 +487,9 @@ async function start() {
 
   /** @param {'list'|'map'|'dash'|'settings'} name @returns {void} */
   function showTab(name) {
+    // 候補者が1件も無い間は、一覧タブ（候補者の登録案内）以外には入れない
+    if (name !== 'list' && !state.hasCandidates) return;
+
     for (const key of ['list', 'map', 'dash', 'settings']) {
       el('panel-' + key).hidden = key !== name;
       el('tab-' + key).setAttribute('aria-selected', String(key === name));
@@ -502,6 +505,20 @@ async function start() {
     if (name === 'dash') renderDashboard();
   }
 
+  /**
+   * タブの枠組み自体は起動直後から見せつつ、候補者が無い間は
+   * 一覧タブ（候補者の登録案内）以外を押せなくする。
+   * @param {boolean} enabled
+   * @returns {void}
+   */
+  function setOtherTabsEnabled(enabled) {
+    for (const key of ['map', 'dash', 'settings']) {
+      const tab = /** @type {HTMLButtonElement} */ (el('tab-' + key));
+      tab.disabled = !enabled;
+      tab.title = enabled ? '' : '先に候補者を登録してください';
+    }
+  }
+
   el('tab-list').addEventListener('click', () => showTab('list'));
   el('tab-map').addEventListener('click', () => showTab('map'));
   el('tab-dash').addEventListener('click', () => showTab('dash'));
@@ -512,14 +529,23 @@ async function start() {
   /** @returns {Promise<void>} */
   async function reload() {
     state.candidates = await db.listCandidates(state.uid);
+    state.hasCandidates = state.candidates.length > 0;
 
-    if (state.candidates.length === 0) {
+    showView('app');
+    setOtherTabsEnabled(state.hasCandidates);
+
+    if (!state.hasCandidates) {
       stopWatching();
       state.currentId = '';
       el('candidate-area').hidden = true;
-      showView('empty');
+      el('empty-view').hidden = false;
+      el('list-content').hidden = true;
+      showTab('list');
       return;
     }
+
+    el('empty-view').hidden = true;
+    el('list-content').hidden = false;
 
     const remembered = localStorage.getItem(lastCandidateKey(state.uid)) ?? '';
     if (!state.candidates.some((c) => c.id === state.currentId)) {
@@ -530,7 +556,6 @@ async function start() {
     localStorage.setItem(lastCandidateKey(state.uid), state.currentId);
 
     el('candidate-area').hidden = false;
-    showView('app');
     renderSelect();
     renderCandidate();
     renderColumns();
