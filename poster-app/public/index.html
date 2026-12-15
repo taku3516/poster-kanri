@@ -425,6 +425,30 @@
       </div>
 
       <div class="panel">
+        <h2>全データのバックアップ</h2>
+        <p class="text-sub">
+          保管済みを含むすべての候補者の台帳を、1つのファイル（JSON）に保存します。
+          統合アプリ「活動ログ」への引き継ぎに使えます。
+          ログイン中はアカウントの台帳、ログインしていないときはこの端末の台帳が対象です。
+          掲示場所の住所や連絡先が含まれるため、取り扱いにご注意ください。
+        </p>
+
+        <div class="row">
+          <button type="button" class="button button--quiet" id="backup-export">
+            バックアップを書き出す
+          </button>
+        </div>
+
+        <div class="notice notice--error" id="backup-error" hidden>
+          <span class="notice__label">エラー</span><span id="backup-error-text"></span>
+        </div>
+
+        <div class="notice notice--info" id="backup-done" hidden>
+          <span class="notice__label">完了</span><span id="backup-done-text"></span>
+        </div>
+      </div>
+
+      <div class="panel">
         <h2>候補者の管理</h2>
 
         <h3>新しい候補者を追加する</h3>
