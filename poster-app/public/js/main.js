@@ -38,6 +38,7 @@ import { hasChanges } from './changes.js';
 import { historyOf, addReplacement, correctLatest } from './replacements.js';
 import { parseCsv, buildCsv, csvColumns, decodeCsvBytes, withBom } from './csv.js';
 import { buildImportPlan } from './import-plan.js';
+import { buildPosterBackup, countPosters, backupFileName } from './backup.js';
 import { TOWN_POPULATION, POPULATION_AS_OF } from './population.js';
 import {
   PALETTE, modeForColumn, defaultRuleFor, REFRESHED_FIELD, bucketOf, buildLegend,
@@ -430,6 +431,46 @@ async function start() {
   }
 
   /**
+   * いま使っている保存先の全台帳を、1つのJSONファイルに保存する。
+   * @returns {Promise<void>}
+   */
+  async function exportBackup() {
+    const button = /** @type {HTMLButtonElement} */ (el('backup-export'));
+    button.disabled = true;
+    showError('backup-error', 'backup-error-text', '');
+    el('backup-done').hidden = true;
+
+    try {
+      // 圏外では手元の控えしか読めず、足りないまま書き出すおそれがある
+      if (state.mode === 'cloud' && !navigator.onLine) {
+        throw new Error('電波のある場所でもう一度お試しください');
+      }
+
+      const backup = await buildPosterBackup(db, state.uid);
+      if (backup.candidates.length === 0) throw new Error('書き出せる台帳がありません');
+
+      const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = backupFileName();
+      document.body.append(link);
+      link.click();
+      link.remove();
+      // すぐに解放すると、保存が始まる前に中身が消える端末がある
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      el('backup-done-text').textContent =
+        '台帳' + backup.candidates.length + '件・掲示場所' + countPosters(backup) + '件を書き出しました。';
+      el('backup-done').hidden = false;
+    } catch (error) {
+      showError('backup-error', 'backup-error-text',
+        'バックアップを書き出せませんでした（' + toMessage(error) + '）。');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  /**
    * ログインを始める。押されたときに初めて Firebase を読み込む。
    * @returns {Promise<void>}
    */
@@ -473,6 +514,7 @@ async function start() {
   el('migrate-run').addEventListener('click', () => void runMigrationNow());
   el('storage-migrate').addEventListener('click', () => void runMigrationNow());
   el('storage-clear').addEventListener('click', () => void clearLocalNow());
+  el('backup-export').addEventListener('click', () => void exportBackup());
 
   el('migrate-later').addEventListener('click', () => {
     migrateDismissed = true;
